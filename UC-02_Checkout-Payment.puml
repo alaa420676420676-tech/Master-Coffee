@@ -1,0 +1,39 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+skinparam linetype polyline
+
+actor "Guest Customer" as Guest
+actor "Registered Customer" as Reg
+actor "Stripe Checkout" as Stripe
+
+Reg --|> Guest
+
+rectangle "Master Coffee - Checkout & Payment" {
+  usecase "Choose Order Method" as U1
+  usecase "Apply Promo Code" as U2
+  usecase "Place Order" as U3
+  usecase "Pay Online" as U4
+  usecase "Pay Cash" as U5
+  usecase "Create Stripe Session" as U6
+  usecase "Handle Stripe Return" as U7
+}
+
+Guest --> U1
+Guest --> U2
+Guest --> U3
+Guest --> U4
+Reg --> U5
+
+U3 .> U1 : <<include>>
+U3 .> U2 : <<include>>
+U4 .> U3 : <<extend>>
+U5 .> U3 : <<extend>>
+U4 .> U6 : <<include>>
+U4 .> U7 : <<include>>
+
+U6 --> Stripe
+U7 --> Stripe
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+
+actor "Guest Customer" as Guest
+actor "Registered Customer" as Reg
+actor "Admin" as Admin
+actor "Stripe Checkout" as Stripe
+actor "Supabase Auth" as Auth
+actor "Supabase Database" as DB
+
+Reg --|> Guest
+
+rectangle "Master Coffee System" as MC {
+  usecase "Catalog & Cart" as C1
+  usecase "Checkout & Payment" as C2
+  usecase "Auth & Profile" as C3
+  usecase "Order Tracking" as C4
+  usecase "Admin Operations" as C5
+}
+
+Guest --> C1
+Guest --> C2
+Guest --> C3
+Guest --> C4
+Admin --> C5
+
+C2 --> Stripe
+C3 --> Auth
+C1 --> DB
+C2 --> DB
+C3 --> DB
+C4 --> DB
+C5 --> DB
+@enduml

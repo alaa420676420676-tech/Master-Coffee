@@ -1,0 +1,34 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+
+actor "Guest Customer" as Guest
+actor "Registered Customer" as Reg
+actor "Supabase Auth" as Auth
+
+Reg --|> Guest
+
+rectangle "Master Coffee - Auth & Profile" {
+  usecase "Sign Up" as U1
+  usecase "Verify OTP" as U2
+  usecase "Sign In" as U3
+  usecase "Reset Password" as U4
+  usecase "Sign Out" as U5
+  usecase "Manage Profile" as U6
+}
+
+Guest --> U1
+Guest --> U3
+Guest --> U4
+Reg --> U5
+Reg --> U6
+
+U1 .> U2 : <<include>>
+U1 --> Auth
+U2 --> Auth
+U3 --> Auth
+U4 --> Auth
+U5 --> Auth
+@enduml

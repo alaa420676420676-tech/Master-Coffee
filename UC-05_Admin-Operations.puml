@@ -1,0 +1,28 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+
+actor "Admin" as Admin
+actor "Supabase Database" as DB
+
+rectangle "Master Coffee - Admin Operations" {
+  usecase "Access Dashboard" as U1
+  usecase "Manage Orders" as U2
+  usecase "Manage Products" as U3
+  usecase "Manage Promo Codes" as U4
+  usecase "View Customer Analytics" as U5
+}
+
+Admin --> U1
+Admin --> U2
+Admin --> U3
+Admin --> U4
+Admin --> U5
+
+U2 --> DB
+U3 --> DB
+U4 --> DB
+U5 --> DB
+@enduml

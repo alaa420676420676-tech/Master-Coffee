@@ -1,0 +1,1089 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Master Coffee — Premium Coffee Experience</title>
+  <meta name="description" content="Master Coffee: Discover our exquisite collection of premium coffees. Order online for delivery or pick up in-store."/>
+  <meta property="og:title" content="Master Coffee — Premium Coffee Experience"/>
+  <meta property="og:description" content="Discover our exquisite collection of premium coffees. Order online for delivery or pick up in-store."/>
+  <meta property="og:url" content="https://www.onspace.ai"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Master Coffee"/>
+  <meta property="og:image" content="https://cdn-ai.onspace.ai/onspace/project/screenshot/online/pre-site/9b6h3x.jpg"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Master Coffee — Premium Coffee Experience"/>
+  <meta name="twitter:description" content="Discover our exquisite collection of premium coffees. Order online for delivery or pick up in-store."/>
+  <meta name="twitter:image" content="https://cdn-ai.onspace.ai/onspace/project/screenshot/online/pre-site/9b6h3x.jpg"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&amp;family=Inter:wght@300;400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&amp;display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="text-center">
+    <div class="spinner mx-auto mb-3"></div>
+    <p class="text-cream-muted text-sm" id="loadingText">Loading...</p>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background:rgba(13,10,7,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,0.1)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 md:h-20">
+      <button onclick="navigate(&#39;home&#39;)" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center shadow-lg">
+          <i class="fas fa-coffee text-coffee-deep text-sm"></i>
+        </div>
+        <div>
+          <div class="font-display font-bold text-lg leading-tight gold-text">Master Coffee</div>
+          <div class="text-xs text-cream-muted font-elegant italic" style="font-size:10px">Premium Experience</div>
+        </div>
+      </button>
+      <div class="hidden md:flex items-center gap-8">
+        <button onclick="navigate(&#39;home&#39;)" class="nav-link text-sm text-cream-muted hover:text-gold font-body" id="nav-home">Home</button>
+        <button onclick="navigate(&#39;menu&#39;)" class="nav-link text-sm text-cream-muted hover:text-gold font-body" id="nav-menu">Menu</button>
+        <button onclick="navigate(&#39;about&#39;)" class="nav-link text-sm text-cream-muted hover:text-gold font-body">About</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- My Orders icon button (visible only when logged in) -->
+        <div id="navOrdersBtn" class="hidden">
+          <button onclick="navigate(&#39;orders&#39;)" title="My Orders" class="relative p-2 text-cream-muted hover:text-gold transition-colors">
+            <i class="fas fa-receipt text-lg"></i>
+            <span id="navTrackBtn" class="absolute -top-1 -right-1 w-5 h-5 rounded-full items-center justify-center" style="display:none;background:linear-gradient(135deg,#3b82f6,#60a5fa);box-shadow:0 0 0 2px #0D0A07">
+              <span id="activeOrdersBadge" class="relative z-10 font-bold" style="font-size:8px;color:#fff;line-height:1">0</span>
+              <span class="absolute inset-0 rounded-full animate-ping opacity-40" style="background:#3b82f6"></span>
+            </span>
+          </button>
+        </div>
+        <!-- Cart icon -->
+        <div class="relative">
+          <button onclick="navigate(&#39;cart&#39;)" class="relative p-2 text-cream-muted hover:text-gold transition-colors">
+            <i class="fas fa-shopping-bag text-lg"></i>
+            <span id="cartBadge" class="badge bg-gold text-coffee-deep absolute -top-1 -right-1 hidden">0</span>
+          </button>
+        </div>
+        <button id="dashboardTopBtn" onclick="navigate(&#39;dashboard&#39;)" class="admin-top-btn items-center gap-2 btn-gold text-xs px-4 py-2 rounded-full font-semibold">
+          <i class="fas fa-chart-bar text-xs"></i>
+          Dashboard
+        </button>
+        <div id="navUserArea" class="flex items-center gap-2">
+          <button onclick="openAuthModal(&#39;login&#39;)" class="hidden md:block btn-outline-gold text-xs px-4 py-2 rounded-full font-medium">Sign In</button>
+          <button onclick="openAuthModal(&#39;signup&#39;)" class="hidden md:block btn-gold text-xs px-4 py-2 rounded-full font-medium">Join Now</button>
+        </div>
+        <div id="navUserLoggedIn" class="hidden items-center gap-2">
+          <button onclick="openUserMenu()" class="flex items-center gap-2 glass rounded-full px-3 py-1.5">
+            <div class="w-6 h-6 rounded-full gold-gradient flex items-center justify-center">
+              <i class="fas fa-user text-coffee-deep text-xs"></i>
+            </div>
+            <span id="navUsername" class="text-xs text-cream font-medium hidden md:block"></span>
+            <i class="fas fa-chevron-down text-gold text-xs"></i>
+          </button>
+        </div>
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-cream-muted hover:text-gold">
+          <i class="fas fa-bars text-lg" id="mobileMenuIcon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden md:hidden glass border-t border-gold border-opacity-10">
+    <div class="px-4 py-4 flex flex-col gap-4">
+      <button onclick="navigate(&#39;home&#39;);toggleMobileMenu()" class="text-left text-cream-muted hover:text-gold text-sm py-2"><i class="fas fa-home w-5 mr-2 text-gold"></i>Home</button>
+      <button onclick="navigate(&#39;menu&#39;);toggleMobileMenu()" class="text-left text-cream-muted hover:text-gold text-sm py-2"><i class="fas fa-coffee w-5 mr-2 text-gold"></i>Menu</button>
+      <button onclick="navigate(&#39;about&#39;);toggleMobileMenu()" class="text-left text-cream-muted hover:text-gold text-sm py-2"><i class="fas fa-leaf w-5 mr-2 text-gold"></i>About</button>
+      <button id="mobileTrackBtn" onclick="navigate(&#39;orders&#39;);toggleMobileMenu()" class="hidden text-left text-cream-muted hover:text-gold text-sm py-2"><i class="fas fa-location-dot w-5 mr-2 text-gold"></i>Track Order</button>
+      <div class="divider-gold my-1"></div>
+      <div id="mobileAuthBtns">
+        <button onclick="openAuthModal(&#39;login&#39;);toggleMobileMenu()" class="w-full btn-outline-gold py-2 rounded-full text-sm mb-2">Sign In</button>
+        <button onclick="openAuthModal(&#39;signup&#39;);toggleMobileMenu()" class="w-full btn-gold py-2 rounded-full text-sm">Create Account</button>
+      </div>
+      <div id="mobileLoggedInBtns" class="hidden">
+        <button onclick="navigate(&#39;profile&#39;);toggleMobileMenu()" class="text-left text-cream-muted hover:text-gold text-sm py-2 w-full"><i class="fas fa-user-circle w-5 mr-2 text-gold"></i>My Profile</button>
+        <button onclick="navigate(&#39;orders&#39;);toggleMobileMenu()" class="text-left text-cream-muted hover:text-gold text-sm py-2 w-full"><i class="fas fa-receipt w-5 mr-2 text-gold"></i>My Orders</button>
+        <button id="mobileDashboardBtn" onclick="navigate(&#39;dashboard&#39;);toggleMobileMenu()" class="admin-mobile-btn text-left text-gold hover:text-gold-light text-sm py-2 w-full font-semibold"><i class="fas fa-chart-bar w-5 mr-2 text-gold"></i>Dashboard</button>
+        <button onclick="logoutUser();toggleMobileMenu()" class="text-left text-red-400 hover:text-red-300 text-sm py-2 w-full"><i class="fas fa-sign-out-alt w-5 mr-2"></i>Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- User Dropdown -->
+<div id="userDropdown" class="hidden fixed z-50 glass rounded-xl shadow-2xl p-2 min-w-48" style="top:72px;right:20px">
+  <div class="px-3 py-2 mb-1">
+    <div id="dropdownName" class="text-sm font-semibold text-cream"></div>
+    <div id="dropdownEmail" class="text-xs text-cream-muted"></div>
+  </div>
+  <div class="divider-gold my-1"></div>
+  <button onclick="navigate(&#39;orders&#39;);closeUserMenu()" class="w-full text-left px-3 py-2 text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 rounded-lg transition-colors"><i class="fas fa-receipt w-5 mr-2 text-gold text-xs"></i>My Orders</button>
+  <button onclick="navigate(&#39;profile&#39;);closeUserMenu()" class="w-full text-left px-3 py-2 text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 rounded-lg transition-colors"><i class="fas fa-user-circle w-5 mr-2 text-gold text-xs"></i>My Profile</button>
+  <button id="dashboardNavBtn" onclick="navigate(&#39;dashboard&#39;);closeUserMenu()" class="hidden w-full text-left px-3 py-2 text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 rounded-lg transition-colors"><i class="fas fa-chart-bar w-5 mr-2 text-gold text-xs"></i>Dashboard</button>
+  <div class="divider-gold my-1"></div>
+  <button onclick="logoutUser()" class="w-full text-left px-3 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500 hover:bg-opacity-10 rounded-lg transition-colors"><i class="fas fa-sign-out-alt w-5 mr-2 text-xs"></i>Sign Out</button>
+</div>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div id="authModal" class="hidden modal-bg" onclick="closeAuthModal(event)" style="z-index:2000">
+  <div class="glass rounded-3xl w-full max-w-md modal-box" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-8 pt-7 pb-4">
+      <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full gold-gradient flex items-center justify-center"><i class="fas fa-coffee text-coffee-deep text-sm"></i></div><span class="font-display font-bold text-lg gold-text">Master Coffee</span></div>
+      <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full glass flex items-center justify-center text-cream-muted hover:text-gold"><i class="fas fa-times text-xs"></i></button>
+    </div>
+    <div id="authTabRow" class="flex border-b border-gold border-opacity-15 px-8">
+      <button onclick="switchAuthTab(&#39;login&#39;)" id="authTab-login" class="auth-tab-btn active">Sign In</button>
+      <button onclick="switchAuthTab(&#39;signup&#39;)" id="authTab-signup" class="auth-tab-btn">Create Account</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="authPanel-login" class="auth-panel px-8 pt-6 pb-8 space-y-4">
+      <p class="text-cream-muted text-sm">Welcome back — sign in to continue.</p>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Email</label><div class="relative"><i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="email" id="loginEmail" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm" placeholder="you@example.com"/></div></div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Password</label><div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="password" id="loginPassword" class="input-gold w-full rounded-xl pl-10 pr-12 py-3 text-sm" placeholder="••••••••" onkeydown="if(event.key===&#39;Enter&#39;)loginUser()"/><button onclick="togglePass(&#39;loginPassword&#39;,this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-cream-muted hover:text-gold text-sm"><i class="fas fa-eye"></i></button></div></div>
+      <div class="flex justify-end"><button onclick="switchAuthView(&#39;forgot&#39;)" class="text-xs text-gold hover:text-gold-light"><i class="fas fa-key mr-1"></i>Forgot password?</button></div>
+      <button onclick="loginUser()" class="w-full btn-gold py-3 rounded-xl font-semibold">Sign In <i class="fas fa-arrow-right ml-2"></i></button>
+      <p class="text-center text-cream-muted text-xs">No account? <button onclick="switchAuthTab(&#39;signup&#39;)" class="text-gold font-medium">Create one free</button></p>
+      <div class="pt-3 border-t border-gold border-opacity-10"><div class="glass-light rounded-xl p-3 text-xs text-cream-muted text-center">Admin: <span class="text-gold font-mono">admin1@gmail.com</span> or <span class="text-gold font-mono">alaa420676420676@gmail.com</span></div></div>
+    </div>
+    <!-- SIGNUP -->
+    <div id="authPanel-signup" class="auth-panel hidden px-8 pt-6 pb-8 space-y-4">
+      <p class="text-cream-muted text-sm">Join the Master Coffee community.</p>
+      <div class="grid grid-cols-2 gap-3"><div><label class="text-xs text-cream-muted mb-1.5 block">First Name</label><input type="text" id="signupFirst" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="John"/></div><div><label class="text-xs text-cream-muted mb-1.5 block">Last Name</label><input type="text" id="signupLast" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="Doe"/></div></div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Email</label><div class="relative"><i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="email" id="signupEmail" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm" placeholder="you@example.com"/></div></div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Password</label><div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="password" id="signupPassword" class="input-gold w-full rounded-xl pl-10 pr-12 py-3 text-sm" placeholder="Min. 6 characters"/><button onclick="togglePass(&#39;signupPassword&#39;,this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-cream-muted hover:text-gold text-sm"><i class="fas fa-eye"></i></button></div></div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Confirm Password</label><input type="password" id="signupConfirm" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="Repeat password" onkeydown="if(event.key===&#39;Enter&#39;)registerUser()"/></div>
+      <button onclick="registerUser()" class="w-full btn-gold py-3 rounded-xl font-semibold">Create Account <i class="fas fa-arrow-right ml-2"></i></button>
+      <p class="text-center text-cream-muted text-xs">Have an account? <button onclick="switchAuthTab(&#39;login&#39;)" class="text-gold font-medium">Sign in</button></p>
+    </div>
+    <!-- FORGOT -->
+    <div id="authPanel-forgot" class="auth-panel hidden px-8 pt-5 pb-8">
+      <button onclick="switchAuthView(&#39;login&#39;)" class="text-cream-muted hover:text-gold text-xs mb-5 flex items-center gap-1.5"><i class="fas fa-arrow-left"></i> Back to Sign In</button>
+      <div id="forgotFormPanel" class="space-y-4">
+        <div class="text-center mb-4"><div class="w-14 h-14 rounded-full gold-gradient flex items-center justify-center mx-auto mb-3"><i class="fas fa-key text-xl text-coffee-deep"></i></div><h3 class="font-display text-xl font-bold text-cream">Reset <span class="gold-text italic">Password</span></h3><p class="text-cream-muted text-sm mt-1">We&#39;ll send a reset link to your email.</p></div>
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Email Address</label><div class="relative"><i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="email" id="forgotEmail" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm" placeholder="you@example.com" onkeydown="if(event.key===&#39;Enter&#39;)sendReset()"/></div></div>
+        <button onclick="sendReset()" class="w-full btn-gold py-3 rounded-xl font-semibold">Send Reset Link <i class="fas fa-paper-plane ml-2"></i></button>
+      </div>
+      <div id="forgotSuccessPanel" class="hidden text-center py-4"><i class="fas fa-check-circle text-5xl text-green-400 mb-4"></i><h3 class="font-display text-xl font-bold text-cream mb-2">Email Sent!</h3><p class="text-cream-muted text-sm mb-6">Check your inbox for the reset link.</p><button onclick="switchAuthView(&#39;login&#39;)" class="btn-gold px-8 py-3 rounded-full text-sm">Back to Sign In</button></div>
+    </div>
+    <!-- VERIFY -->
+    <div id="authPanel-verify" class="auth-panel hidden px-8 pt-6 pb-8">
+      <div class="text-center mb-5">
+        <div class="w-16 h-16 rounded-full gold-gradient flex items-center justify-center mx-auto mb-4 shadow-xl"><i class="fas fa-envelope-open-text text-2xl text-coffee-deep"></i></div>
+        <h3 class="font-display text-2xl font-bold text-cream mb-2">Verify Your <span class="gold-text italic">Email</span></h3>
+        <p class="text-cream-muted text-sm">Enter the 6-digit code sent to:</p>
+        <p id="verifyEmailDisplay" class="text-gold font-semibold text-sm mt-1"></p>
+      </div>
+      <!-- OTP input boxes -->
+      <div class="flex justify-center gap-2 mb-5" id="otpBoxes">
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code"/>
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]"/>
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]"/>
+        <div class="flex items-center"><span class="text-cream-muted font-bold text-xl">—</span></div>
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]"/>
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]"/>
+        <input type="text" maxlength="1" class="otp-box input-gold w-11 h-12 rounded-xl text-center text-lg font-bold font-mono" inputmode="numeric" pattern="[0-9]"/>
+      </div>
+      <button onclick="verifyOtpCode()" class="w-full btn-gold py-3 rounded-xl font-semibold mb-3"><i class="fas fa-shield-check mr-2"></i>Verify Code</button>
+      <div class="flex items-center justify-between text-xs">
+        <button onclick="resendVerification()" class="text-gold hover:text-gold-light font-medium"><i class="fas fa-redo mr-1"></i>Resend code</button>
+        <button onclick="switchAuthView(&#39;login&#39;)" class="text-cream-muted hover:text-cream">Back to Sign In</button>
+      </div>
+      <div id="otpError" class="hidden mt-3 rounded-xl px-4 py-2 text-center text-sm" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: HOME ═══ -->
+<div id="page-home" class="page">
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&amp;h=1080&amp;fit=crop&amp;q=90" alt="Premium coffee ambiance" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 hero-bg"></div>
+      <div class="absolute inset-0" style="background:rgba(13,10,7,0.55)"></div>
+    </div>
+    <div class="absolute top-1/3 left-1/4 w-96 h-96 rounded-full opacity-5" style="background:radial-gradient(circle,#C9A84C,transparent)"></div>
+    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto pt-20">
+      <div class="font-elegant italic text-gold text-lg mb-4 tracking-widest fade-in">Est. 2018 · Premium Artisan Coffee</div>
+      <h1 class="font-display font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-cream mb-6 leading-none fade-in" style="animation-delay:0.2s">Master<br/><span class="gold-text italic">Coffee</span></h1>
+      <p class="font-body text-cream-muted text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed fade-in" style="animation-delay:0.3s">Where every cup tells a story. Handcrafted with precision, served with passion.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center fade-in" style="animation-delay:0.4s">
+        <button onclick="navigate(&#39;menu&#39;)" class="btn-gold px-10 py-4 rounded-full text-base font-semibold tracking-wide shadow-2xl"><i class="fas fa-coffee mr-2"></i>Explore Menu</button>
+        <button onclick="navigate(&#39;about&#39;)" class="btn-outline-gold px-10 py-4 rounded-full text-base font-semibold">Our Story</button>
+      </div>
+      <div class="flex justify-center gap-12 mt-16 fade-in" style="animation-delay:0.5s">
+        <div class="text-center"><div class="font-display text-3xl font-bold gold-text">50+</div><div class="text-xs text-cream-muted mt-1 tracking-widest">VARIETIES</div></div>
+        <div class="w-px bg-gold opacity-20 self-stretch"></div>
+        <div class="text-center"><div class="font-display text-3xl font-bold gold-text">10K+</div><div class="text-xs text-cream-muted mt-1 tracking-widest">ORDERS</div></div>
+        <div class="w-px bg-gold opacity-20 self-stretch"></div>
+        <div class="text-center"><div class="font-display text-3xl font-bold gold-text">4.9★</div><div class="text-xs text-cream-muted mt-1 tracking-widest">RATING</div></div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-cream-muted opacity-60">
+      <span class="text-xs tracking-widest">SCROLL</span>
+      <i class="fas fa-chevron-down text-xs animate-bounce"></i>
+    </div>
+  </section>
+
+  <section class="py-24 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="font-elegant italic text-gold text-base mb-3 tracking-widest">Handcrafted Daily</div>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-cream mb-4">Our Full <span class="gold-text italic">Menu</span></h2>
+        <p class="text-cream-muted max-w-xl mx-auto">From bold espressos to fresh pastries — everything crafted with passion.</p>
+      </div>
+      <div id="homeCategoryFilters" class="flex flex-wrap gap-3 justify-center mb-10"></div>
+      <div id="featuredCoffees" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      <div class="text-center mt-12">
+        <button onclick="navigate(&#39;menu&#39;)" class="btn-outline-gold px-10 py-3 rounded-full text-sm font-medium">View Full Menu <i class="fas fa-arrow-right ml-2"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 px-4" style="background:linear-gradient(180deg,transparent,rgba(201,168,76,0.03),transparent)">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="font-elegant italic text-gold text-base mb-3 tracking-widest">Simple &amp; Seamless</div>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-cream">How It <span class="gold-text italic">Works</span></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mx-auto mb-6 shadow-2xl"><i class="fas fa-coffee text-2xl text-coffee-deep"></i></div>
+          <h3 class="font-display text-xl font-bold text-cream mb-3">Choose Your Coffee</h3>
+          <p class="text-cream-muted text-sm leading-relaxed">Browse our premium selection, pick your size and customization.</p>
+        </div>
+        <div class="text-center">
+          <div class="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mx-auto mb-6 shadow-2xl"><i class="fas fa-map-marker-alt text-2xl text-coffee-deep"></i></div>
+          <h3 class="font-display text-xl font-bold text-cream mb-3">Delivery or Pickup</h3>
+          <p class="text-cream-muted text-sm leading-relaxed">Delivered to your door for $10, or pick up in-store for free.</p>
+        </div>
+        <div class="text-center">
+          <div class="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mx-auto mb-6 shadow-2xl"><i class="fas fa-heart text-2xl text-coffee-deep"></i></div>
+          <h3 class="font-display text-xl font-bold text-cream mb-3">Enjoy Perfection</h3>
+          <p class="text-cream-muted text-sm leading-relaxed">Savor every sip of your expertly crafted coffee.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16"><h2 class="font-display text-4xl font-bold text-cream">What Our <span class="gold-text italic">Guests</span> Say</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="flex gap-1 mb-4"><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i></div>
+          <p class="text-cream-muted text-sm leading-relaxed mb-4 font-elegant italic text-base">&#34;The best latte I&#39;ve ever had. The perfect balance of espresso and steamed milk.&#34;</p>
+          <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center"><span class="text-coffee-deep font-bold text-sm">S</span></div><div><div class="text-cream text-sm font-semibold">Sarah M.</div><div class="text-cream-muted text-xs">Regular Customer</div></div></div>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="flex gap-1 mb-4"><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i></div>
+          <p class="text-cream-muted text-sm leading-relaxed mb-4 font-elegant italic text-base">&#34;Delivery was fast and the coffee arrived perfectly hot. The cappuccino is divine.&#34;</p>
+          <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center"><span class="text-coffee-deep font-bold text-sm">J</span></div><div><div class="text-cream text-sm font-semibold">James R.</div><div class="text-cream-muted text-xs">Delivery Customer</div></div></div>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="flex gap-1 mb-4"><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i><i class="fas fa-star star text-sm"></i></div>
+          <p class="text-cream-muted text-sm leading-relaxed mb-4 font-elegant italic text-base">&#34;Master Coffee has redefined my morning routine. The cold brew is exceptional.&#34;</p>
+          <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center"><span class="text-coffee-deep font-bold text-sm">A</span></div><div><div class="text-cream text-sm font-semibold">Amelia K.</div><div class="text-cream-muted text-xs">VIP Member</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 px-4 mx-4 mb-12 rounded-3xl overflow-hidden relative" style="background:linear-gradient(135deg,#1A1008,#2C1810)">
+    <div class="absolute inset-0 opacity-10" style="background:radial-gradient(ellipse at 70% 50%,#C9A84C,transparent 60%)"></div>
+    <div class="relative z-10 text-center max-w-2xl mx-auto">
+      <h2 class="font-display text-3xl md:text-4xl font-bold text-cream mb-4">Ready to Experience <span class="gold-text italic">Perfection?</span></h2>
+      <p class="text-cream-muted mb-8">Create your account and start ordering today.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="openAuthModal(&#39;signup&#39;)" class="btn-gold px-12 py-4 rounded-full text-base font-semibold shadow-2xl">Get Started Free <i class="fas fa-arrow-right ml-2"></i></button>
+        <button onclick="openAuthModal(&#39;login&#39;)" class="btn-outline-gold px-10 py-4 rounded-full text-base font-semibold">Sign In</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ═══ PAGE: MENU ═══ -->
+<div id="page-menu" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center py-12">
+      <div class="font-elegant italic text-gold text-base mb-3 tracking-widest">Carefully Curated</div>
+      <h1 class="font-display text-4xl md:text-5xl font-bold text-cream mb-4">Our <span class="gold-text italic">Menu</span></h1>
+      <p class="text-cream-muted max-w-lg mx-auto">From bold espressos to delicate cold brews, discover your perfect cup.</p>
+    </div>
+    <!-- Live Search -->
+    <div class="max-w-xl mx-auto mb-8">
+      <div class="relative">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gold opacity-60 text-sm"></i>
+        <input type="text" id="menuSearchInput" class="search-input-gold w-full rounded-2xl pl-11 pr-11 py-3.5 text-sm" placeholder="Search coffees by name, type, or flavor…" oninput="onMenuSearch(this.value)"/>
+        <button id="searchClearBtn" onclick="clearMenuSearch()" class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-cream-muted hover:text-gold transition-colors text-sm"><i class="fas fa-times-circle"></i></button>
+      </div>
+      <p id="searchResultCount" class="hidden text-center text-xs text-cream-muted mt-2"></p>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center mb-10" id="categoryFilters"></div>
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="menuEmpty" class="hidden text-center py-20"><i class="fas fa-coffee text-5xl text-gold opacity-30 mb-4"></i><p class="text-cream-muted" id="menuEmptyText">No coffees in this category.</p></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: ABOUT ═══ -->
+<div id="page-about" class="page pt-20 min-h-screen">
+  <div class="relative h-64 md:h-96 overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1920&amp;h=600&amp;fit=crop&amp;q=90" alt="Our coffee roasting process" class="w-full h-full object-cover"/>
+    <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(13,10,7,0.6)">
+      <div class="text-center"><h1 class="font-display text-5xl font-bold text-cream mb-2">Our <span class="gold-text italic">Story</span></h1><p class="text-cream-muted font-elegant italic">Born from a passion for the perfect cup</p></div>
+    </div>
+  </div>
+  <div class="max-w-4xl mx-auto px-4 py-16">
+    <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+      <div>
+        <div class="font-elegant italic text-gold text-base mb-3 tracking-widest">Est. 2018</div>
+        <h2 class="font-display text-3xl font-bold text-cream mb-4">A Journey of <span class="gold-text italic">Passion</span></h2>
+        <p class="text-cream-muted leading-relaxed mb-4">Master Coffee was born from a simple belief: that every cup of coffee should be an extraordinary experience. Our founder spent years traveling the world&#39;s greatest coffee-growing regions to source the finest beans.</p>
+        <p class="text-cream-muted leading-relaxed">Today, we bring that same dedication to every cup we craft.</p>
+      </div>
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&amp;h=400&amp;fit=crop&amp;q=90" alt="Barista crafting coffee" class="rounded-2xl w-full object-cover h-64" loading="lazy"/>
+        <div class="absolute -bottom-4 -left-4 glass rounded-xl p-4"><div class="text-gold font-display text-2xl font-bold">8+</div><div class="text-cream-muted text-xs">Years of Excellence</div></div>
+      </div>
+    </div>
+    <div class="divider-gold my-12"></div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      <div class="glass rounded-xl p-6"><div class="font-display text-3xl font-bold gold-text mb-2">50+</div><div class="text-cream-muted text-sm">Coffee Varieties</div></div>
+      <div class="glass rounded-xl p-6"><div class="font-display text-3xl font-bold gold-text mb-2">10K+</div><div class="text-cream-muted text-sm">Happy Customers</div></div>
+      <div class="glass rounded-xl p-6"><div class="font-display text-3xl font-bold gold-text mb-2">5</div><div class="text-cream-muted text-sm">Origin Countries</div></div>
+      <div class="glass rounded-xl p-6"><div class="font-display text-3xl font-bold gold-text mb-2">4.9★</div><div class="text-cream-muted text-sm">Average Rating</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: CART ═══ -->
+<div id="page-cart" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="py-8">
+      <button onclick="navigate(&#39;menu&#39;)" class="text-cream-muted hover:text-gold text-sm mb-6 block"><i class="fas fa-arrow-left mr-2"></i>Continue Shopping</button>
+      <h1 class="font-display text-3xl font-bold text-cream mb-2">Your <span class="gold-text italic">Cart</span></h1>
+    </div>
+    <div id="cartEmpty" class="hidden text-center py-20">
+      <div class="w-24 h-24 rounded-full glass flex items-center justify-center mx-auto mb-6"><i class="fas fa-shopping-bag text-3xl text-gold opacity-50"></i></div>
+      <h3 class="font-display text-2xl text-cream mb-3">Your cart is empty</h3>
+      <p class="text-cream-muted mb-8">Explore our menu and find your perfect cup.</p>
+      <button onclick="navigate(&#39;menu&#39;)" class="btn-gold px-8 py-3 rounded-full font-medium">Browse Menu</button>
+    </div>
+    <div id="cartContent" class="hidden grid md:grid-cols-3 gap-8">
+      <div class="md:col-span-2"><div id="cartItems" class="space-y-4"></div></div>
+      <div class="glass rounded-2xl p-6 h-fit">
+        <h3 class="font-display text-xl font-bold text-cream mb-6">Order Summary</h3>
+        <div class="space-y-3 mb-4">
+          <div class="flex justify-between text-sm text-cream-muted"><span>Subtotal</span><span id="cartSubtotal" class="text-cream">$0.00</span></div>
+          <div class="flex justify-between text-sm text-cream-muted"><span>Delivery Fee</span><span id="cartDeliveryFee" class="text-cream">—</span></div>
+        </div>
+        <div class="divider-gold my-4"></div>
+        <div class="flex justify-between font-bold text-cream mb-6"><span class="font-display text-lg">Total</span><span id="cartTotal" class="gold-text font-display text-xl">$0.00</span></div>
+        <button onclick="proceedToCheckout()" class="w-full btn-gold py-3 rounded-full font-semibold">Proceed to Checkout <i class="fas fa-arrow-right ml-2"></i></button>
+        <p class="text-center text-cream-muted text-xs mt-4"><i class="fas fa-lock mr-1 text-gold"></i>Secure, encrypted checkout</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: CHECKOUT ═══ -->
+<div id="page-checkout" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="py-8">
+      <button onclick="navigate(&#39;cart&#39;)" class="text-cream-muted hover:text-gold text-sm mb-6 block"><i class="fas fa-arrow-left mr-2"></i>Back to Cart</button>
+      <h1 class="font-display text-3xl font-bold text-cream mb-2">Checkout</h1>
+      <div id="checkoutGuestBanner" class="hidden mt-3 rounded-xl px-4 py-3 flex items-center justify-between gap-3" style="background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.25)">
+        <div class="flex items-center gap-3"><i class="fas fa-user-clock text-gold"></i><div><p class="text-cream text-sm font-semibold">You&#39;re checking out as a guest</p><p class="text-cream-muted text-xs">Sign in to save your order history and track orders</p></div></div>
+        <button onclick="openAuthModal(&#39;login&#39;)" class="btn-outline-gold px-4 py-2 rounded-full text-xs font-semibold flex-shrink-0">Sign In</button>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="md:col-span-2 space-y-6">
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-truck mr-2 text-gold text-sm"></i>Order Method</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div id="deliveryOption" onclick="selectOrderMethod(&#39;delivery&#39;)" class="payment-card selected text-center cursor-pointer">
+              <i class="fas fa-motorcycle text-2xl text-gold mb-2 block"></i>
+              <div class="text-cream font-semibold text-sm">Delivery</div>
+              <div class="text-cream-muted text-xs mt-1">$10 fee · 30-45 min</div>
+            </div>
+            <div id="pickupOption" onclick="selectOrderMethod(&#39;pickup&#39;)" class="payment-card text-center cursor-pointer">
+              <i class="fas fa-store text-2xl text-gold mb-2 block"></i>
+              <div class="text-cream font-semibold text-sm">Pick Up</div>
+              <div class="text-cream-muted text-xs mt-1">Free · 10-15 min</div>
+            </div>
+          </div>
+        </div>
+        <div id="addressSection" class="glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-map-marker-alt mr-2 text-gold text-sm"></i>Delivery Address</h3>
+          <div class="space-y-4">
+            <div><label class="text-xs text-cream-muted mb-1 block">Full Name</label><input type="text" id="deliveryName" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="Your full name"/></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Phone Number</label><input type="tel" id="deliveryPhone" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="+1 (555) 000-0000"/></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Street Address</label><input type="text" id="deliveryAddress" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="123 Coffee Street"/></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="text-xs text-cream-muted mb-1 block">City</label><input type="text" id="deliveryCity" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="City"/></div>
+              <div><label class="text-xs text-cream-muted mb-1 block">Zip Code</label><input type="text" id="deliveryZip" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="00000"/></div>
+            </div>
+          </div>
+        </div>
+        <div id="pickupSection" class="hidden glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-store mr-2 text-gold text-sm"></i>Pickup Location</h3>
+          <div class="glass-light rounded-xl p-4"><p class="text-cream font-semibold mb-1">Master Coffee — Downtown</p><p class="text-cream-muted text-sm">123 Artisan Lane, Coffee District</p><p class="text-cream-muted text-sm">Open: 7:00 AM – 10:00 PM</p></div>
+          <div class="mt-4"><label class="text-xs text-cream-muted mb-1 block">Your Name (for pickup)</label><input type="text" id="pickupName" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="Name for your order"/></div>
+          <div class="mt-4"><label class="text-xs text-cream-muted mb-1 block">Phone Number</label><input type="tel" id="pickupPhone" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="+1 (555) 000-0000"/></div>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-credit-card mr-2 text-gold text-sm"></i>Payment Method</h3>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div id="payOnlineOption" onclick="selectPayment(&#39;online&#39;)" class="payment-card selected text-center">
+              <i class="fas fa-credit-card text-2xl text-gold mb-2 block"></i>
+              <div class="text-cream font-semibold text-sm">Pay Online</div>
+              <div class="text-cream-muted text-xs mt-1">Card / Digital Wallet</div>
+            </div>
+            <div id="payCashOption" onclick="selectPayment(&#39;cash&#39;)" class="payment-card text-center">
+              <i class="fas fa-money-bill-wave text-2xl text-gold mb-2 block"></i>
+              <div class="text-cream font-semibold text-sm">Pay Cash</div>
+              <div class="text-cream-muted text-xs mt-1">On delivery / pickup</div>
+            </div>
+          </div>
+          <div id="cardSection">
+            <div class="rounded-2xl p-5 text-center" style="background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(139,92,246,0.08));border:1px solid rgba(99,102,241,0.25)">
+              <div class="flex items-center justify-center gap-4 mb-3">
+                <i class="fab fa-cc-visa text-3xl" style="color:#1a1f71"></i>
+                <i class="fab fa-cc-mastercard text-3xl" style="color:#eb001b"></i>
+                <i class="fab fa-cc-amex text-3xl" style="color:#007bc1"></i>
+                <i class="fab fa-apple-pay text-3xl text-white"></i>
+                <i class="fab fa-google-pay text-3xl text-white"></i>
+              </div>
+              <p class="text-cream font-semibold text-sm mb-2"><i class="fas fa-shield-alt mr-2 text-indigo-400"></i>Secure Payment via Stripe</p>
+              <p class="text-cream-muted text-xs leading-relaxed">You&#39;ll be redirected to Stripe&#39;s secure checkout page. Card details are never stored on our servers.</p>
+              <div class="flex items-center justify-center gap-1.5 mt-3"><div class="w-2 h-2 rounded-full bg-green-400"></div><span class="text-green-400 text-xs font-semibold">256-bit SSL encrypted</span></div>
+            </div>
+          </div>
+          <div id="cashSection" class="hidden glass-light rounded-xl p-4 text-center"><i class="fas fa-money-bill-wave text-gold text-2xl mb-2"></i><p class="text-cream-muted text-sm">You will pay in cash when your order arrives / at pickup.</p></div>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-tag mr-2 text-gold text-sm"></i>Promo Code</h3>
+          <div id="promoInputArea" class="flex gap-3">
+            <input type="text" id="promoCodeInput" class="input-gold flex-1 rounded-xl px-4 py-3 text-sm font-mono" style="letter-spacing:0.08em;text-transform:uppercase" placeholder="ENTER CODE" oninput="this.value=this.value.toUpperCase()"/>
+            <button onclick="applyPromoCode()" class="btn-gold px-5 py-3 rounded-xl font-semibold text-sm flex-shrink-0">Apply</button>
+          </div>
+          <div id="promoApplied" class="hidden mt-3 rounded-xl px-4 py-3 flex items-center justify-between" style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25)">
+            <div><p class="text-green-400 text-sm font-bold"><i class="fas fa-check-circle mr-2"></i><span id="promoAppliedCode" class="font-mono"></span></p><p class="text-green-300 text-xs mt-0.5 opacity-80" id="promoAppliedDesc"></p></div>
+            <button onclick="removePromoCode()" class="text-red-400 hover:text-red-300 text-xs ml-3 flex-shrink-0"><i class="fas fa-times mr-1"></i>Remove</button>
+          </div>
+          <div id="promoError" class="hidden mt-2 text-red-400 text-xs"><i class="fas fa-times-circle mr-1"></i><span id="promoErrorMsg"></span></div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="text-xs text-cream-muted">Try:</span>
+            <button onclick="document.getElementById(&#39;promoCodeInput&#39;).value=&#39;MASTER10&#39;" class="text-xs text-gold hover:text-gold-light font-mono">MASTER10</button>
+            <button onclick="document.getElementById(&#39;promoCodeInput&#39;).value=&#39;WELCOME5&#39;" class="text-xs text-gold hover:text-gold-light font-mono">WELCOME5</button>
+            <button onclick="document.getElementById(&#39;promoCodeInput&#39;).value=&#39;COFFEE20&#39;" class="text-xs text-gold hover:text-gold-light font-mono">COFFEE20</button>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-lg font-bold text-cream mb-4"><i class="fas fa-comment-alt mr-2 text-gold text-sm"></i>Special Notes</h3>
+          <textarea id="orderNotes" class="input-gold w-full rounded-xl px-4 py-3 text-sm resize-none" rows="3" placeholder="Any special requests?"></textarea>
+        </div>
+      </div>
+      <div>
+        <div class="glass rounded-2xl p-6 sticky top-24">
+          <h3 class="font-display text-lg font-bold text-cream mb-4">Order Summary</h3>
+          <div id="checkoutItems" class="space-y-3 mb-4 max-h-48 overflow-y-auto"></div>
+          <div class="divider-gold my-4"></div>
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between text-sm text-cream-muted"><span>Subtotal</span><span id="checkoutSubtotal" class="text-cream">$0.00</span></div>
+            <div class="flex justify-between text-sm text-cream-muted"><span>Delivery</span><span id="checkoutDeliveryFee" class="text-cream">$10.00</span></div>
+            <div id="checkoutDiscountRow" class="hidden flex justify-between text-sm"><span class="text-green-400"><i class="fas fa-tag mr-1 text-xs"></i>Discount</span><span id="checkoutDiscount" class="text-green-400 font-semibold">-$0.00</span></div>
+          </div>
+          <div class="divider-gold my-4"></div>
+          <div class="flex justify-between font-bold mb-6"><span class="font-display text-lg text-cream">Total</span><span id="checkoutTotal" class="gold-text font-display text-xl">$0.00</span></div>
+          <button onclick="placeOrder()" class="w-full btn-gold py-4 rounded-full font-bold text-base shadow-2xl"><i class="fas fa-check-circle mr-2"></i>Place Order</button>
+          <p class="text-center text-cream-muted text-xs mt-3"><i class="fas fa-shield-alt mr-1 text-gold"></i>128-bit SSL encrypted</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: CONFIRMATION ═══ -->
+<div id="page-confirmation" class="page pt-24 pb-16 min-h-screen">
+  <div class="min-h-[calc(100vh-10rem)] flex items-center justify-center">
+    <div class="max-w-lg mx-auto px-4 text-center">
+      <div class="w-24 h-24 rounded-full gold-gradient flex items-center justify-center mx-auto mb-8 shadow-2xl"><i class="fas fa-check text-4xl text-coffee-deep"></i></div>
+      <h1 class="font-display text-4xl font-bold text-cream mb-4">Order <span class="gold-text italic">Confirmed!</span></h1>
+      <p class="text-cream-muted mb-4">Thank you for choosing Master Coffee. Your order has been received.</p>
+      <div id="confirmationOrderId" class="glass rounded-xl px-6 py-4 mb-8 inline-block">
+        <p class="text-xs text-cream-muted mb-1">Order ID</p>
+        <p id="confOrderIdText" class="font-display text-xl font-bold gold-text">#MC0000</p>
+      </div>
+      <div class="glass rounded-2xl p-6 mb-8 text-left space-y-3">
+        <div class="flex justify-between text-sm"><span class="text-cream-muted">Method</span><span id="confMethod" class="text-cream font-medium"></span></div>
+        <div class="flex justify-between text-sm"><span class="text-cream-muted">Payment</span><span id="confPayment" class="text-cream font-medium"></span></div>
+        <div class="flex justify-between text-sm"><span class="text-cream-muted">Estimated Time</span><span id="confTime" class="text-cream font-medium"></span></div>
+        <div class="flex justify-between text-sm"><span class="text-cream-muted">Total</span><span id="confTotal" class="gold-text font-bold font-display text-lg"></span></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="navigate(&#39;menu&#39;)" class="btn-gold px-10 py-4 rounded-full font-semibold text-base shadow-2xl"><i class="fas fa-coffee mr-2"></i>Order Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: TRACKING ═══ -->
+<div id="page-tracking" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-3xl mx-auto px-4">
+    <div class="py-6">
+      <button onclick="navigate(&#39;orders&#39;)" class="text-cream-muted hover:text-gold text-sm mb-4 block"><i class="fas fa-arrow-left mr-2"></i>Back to My Orders</button>
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div><h1 class="font-display text-3xl font-bold text-cream">Track <span class="gold-text italic">Order</span></h1><p id="trackOrderId" class="font-mono text-gold text-sm mt-1"></p></div>
+        <div id="trackStatusBadge"></div>
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-6 mb-6">
+      <div class="hidden sm:flex items-start w-full mb-2" id="trackTimelineDesktop"></div>
+      <div class="sm:hidden" id="trackTimelineMobile"></div>
+    </div>
+    <div id="trackEtaCard" class="glass rounded-2xl p-5 mb-6 flex items-center gap-5">
+      <div class="relative flex-shrink-0">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(201,168,76,0.12)" stroke-width="6"></circle>
+          <circle id="countdownRing" cx="40" cy="40" r="34" fill="none" stroke="#C9A84C" stroke-width="6" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="0" class="countdown-ring"></circle>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="countdownMins" class="font-display font-bold text-xl gold-text leading-none">--</span><span class="text-cream-muted text-xs">min</span></div>
+      </div>
+      <div>
+        <p class="text-cream font-semibold text-base mb-1" id="trackEtaLabel">Estimated Time Remaining</p>
+        <p class="text-cream-muted text-sm" id="trackEtaDesc"></p>
+        <p class="text-xs text-cream-muted mt-2"><i class="fas fa-sync-alt mr-1 text-gold text-xs animate-spin" style="animation-duration:3s"></i>Live tracking — updates every 5 seconds</p>
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-5 mb-6">
+      <h3 class="font-display text-lg font-bold text-cream mb-4">Order Summary</h3>
+      <div id="trackOrderItems" class="space-y-3 mb-4"></div>
+      <div class="divider-gold my-3"></div>
+      <div id="trackOrderMeta" class="grid grid-cols-2 gap-3"></div>
+      <div class="divider-gold my-3"></div>
+      <div class="flex justify-between"><span class="font-display text-lg text-cream">Total</span><span id="trackOrderTotal" class="gold-text font-display text-xl font-bold"></span></div>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button onclick="navigate(&#39;menu&#39;)" class="flex-1 btn-outline-gold py-3 rounded-full font-medium text-sm"><i class="fas fa-coffee mr-2"></i>Order Again</button>
+      <button onclick="navigate(&#39;orders&#39;)" class="flex-1 btn-gold py-3 rounded-full font-medium text-sm"><i class="fas fa-receipt mr-2"></i>All Orders</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: MY ORDERS ═══ -->
+<div id="page-orders" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-4xl mx-auto px-4">
+    <div class="py-8"><h1 class="font-display text-3xl font-bold text-cream mb-2">My <span class="gold-text italic">Orders</span></h1><p class="text-cream-muted text-sm">Track and manage your coffee orders</p></div>
+    <div id="myOrdersList" class="space-y-4"></div>
+    <div id="myOrdersEmpty" class="hidden text-center py-20">
+      <i class="fas fa-receipt text-5xl text-gold opacity-30 mb-4"></i>
+      <h3 class="font-display text-2xl text-cream mb-3">No orders yet</h3>
+      <p class="text-cream-muted mb-8">Start your coffee journey today!</p>
+      <button onclick="navigate(&#39;menu&#39;)" class="btn-gold px-8 py-3 rounded-full font-medium">Browse Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: PROFILE ═══ -->
+<div id="page-profile" class="page pt-24 pb-16 min-h-screen">
+  <div class="max-w-4xl mx-auto px-4">
+    <!-- Header -->
+    <div class="relative rounded-3xl overflow-hidden mb-8" style="background:linear-gradient(135deg,#1A1008 0%,#2C1810 50%,#1A1008 100%)">
+      <div class="absolute inset-0 opacity-10" style="background:radial-gradient(ellipse at 30% 50%,#C9A84C,transparent 60%)"></div>
+      <div class="relative z-10 p-8 flex flex-col sm:flex-row items-center sm:items-end gap-6">
+        <!-- Avatar -->
+        <div class="profile-avatar-ring avatar-pulse flex-shrink-0">
+          <div id="profileAvatar" class="w-24 h-24 rounded-full gold-gradient flex items-center justify-center shadow-2xl" style="background:linear-gradient(135deg,#2C1810,#4A2C1A)">
+            <span id="profileInitials" class="font-display font-black text-3xl gold-text">??</span>
+          </div>
+        </div>
+        <!-- Info -->
+        <div class="text-center sm:text-left flex-1">
+          <div class="font-elegant italic text-gold text-sm mb-1 tracking-widest">Master Coffee Member</div>
+          <h1 id="profileFullName" class="font-display text-3xl md:text-4xl font-bold text-cream mb-1">Your Name</h1>
+          <p id="profileEmailDisplay" class="text-cream-muted text-sm"></p>
+          <p id="profileMemberSince" class="text-cream-muted text-xs mt-1 opacity-70"></p>
+        </div>
+        <!-- Stats -->
+        <div class="flex gap-4 flex-shrink-0">
+          <div class="profile-stat min-w-20">
+            <div id="profileStatOrders" class="font-display text-2xl font-bold gold-text">0</div>
+            <div class="text-xs text-cream-muted mt-1">Orders</div>
+          </div>
+          <div class="profile-stat min-w-20">
+            <div id="profileStatSpent" class="font-display text-2xl font-bold gold-text">$0</div>
+            <div class="text-xs text-cream-muted mt-1">Spent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex border-b border-gold border-opacity-15 mb-8 overflow-x-auto">
+      <button onclick="switchProfileTab(&#39;info&#39;)" id="ptab-info" class="profile-tab active"><i class="fas fa-user mr-2"></i>Personal Info</button>
+      <button onclick="switchProfileTab(&#39;orders&#39;)" id="ptab-orders" class="profile-tab"><i class="fas fa-receipt mr-2"></i>Order History</button>
+      <button onclick="switchProfileTab(&#39;security&#39;)" id="ptab-security" class="profile-tab"><i class="fas fa-shield-alt mr-2"></i>Security</button>
+    </div>
+
+    <!-- Tab: Personal Info -->
+    <div id="ppanel-info" class="space-y-6">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="font-display text-lg font-bold text-cream"><i class="fas fa-user-edit mr-2 text-gold text-sm"></i>Edit Profile</h3>
+          <div id="profileSaveIndicator" class="hidden text-xs text-green-400 flex items-center gap-1"><i class="fas fa-check-circle"></i> Saved</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="text-xs text-cream-muted mb-1.5 block">First Name</label>
+            <div class="relative"><i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="text" id="profileFirstName" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm" placeholder="First name"/></div>
+          </div>
+          <div>
+            <label class="text-xs text-cream-muted mb-1.5 block">Last Name</label>
+            <div class="relative"><i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="text" id="profileLastName" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm" placeholder="Last name"/></div>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="text-xs text-cream-muted mb-1.5 block">Email Address <span class="text-gold text-xs">(read-only)</span></label>
+          <div class="relative"><i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="email" id="profileEmailInput" class="input-gold w-full rounded-xl pl-10 pr-4 py-3 text-sm opacity-60" readonly=""/></div>
+        </div>
+        <button onclick="saveProfileInfo()" class="btn-gold px-8 py-3 rounded-full font-semibold text-sm"><i class="fas fa-save mr-2"></i>Save Changes</button>
+      </div>
+
+      <!-- Preferences card -->
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-display text-lg font-bold text-cream mb-5"><i class="fas fa-heart mr-2 text-gold text-sm"></i>Your Favorites</h3>
+        <div id="profileFavoriteOrders" class="text-cream-muted text-sm text-center py-6 opacity-60">
+          <i class="fas fa-coffee text-3xl text-gold opacity-30 mb-3 block"></i>
+          Place orders to see your most-ordered coffees here.
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Order History -->
+    <div id="ppanel-orders" class="hidden">
+      <div id="profileOrdersList" class="space-y-4"></div>
+      <div id="profileOrdersEmpty" class="hidden text-center py-20">
+        <i class="fas fa-receipt text-5xl text-gold opacity-30 mb-4 block"></i>
+        <h3 class="font-display text-2xl text-cream mb-3">No orders yet</h3>
+        <p class="text-cream-muted mb-8">Your coffee journey starts here!</p>
+        <button onclick="navigate(&#39;menu&#39;)" class="btn-gold px-8 py-3 rounded-full font-medium">Browse Menu</button>
+      </div>
+    </div>
+
+    <!-- Tab: Security -->
+    <div id="ppanel-security" class="hidden space-y-6">
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-display text-lg font-bold text-cream mb-5"><i class="fas fa-lock mr-2 text-gold text-sm"></i>Change Password</h3>
+        <div class="space-y-4 max-w-md">
+          <div>
+            <label class="text-xs text-cream-muted mb-1.5 block">New Password</label>
+            <div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="password" id="profileNewPass" class="input-gold w-full rounded-xl pl-10 pr-12 py-3 text-sm" placeholder="Min. 6 characters"/><button onclick="togglePass(&#39;profileNewPass&#39;,this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-cream-muted hover:text-gold text-sm"><i class="fas fa-eye"></i></button></div>
+          </div>
+          <div>
+            <label class="text-xs text-cream-muted mb-1.5 block">Confirm New Password</label>
+            <div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gold text-sm opacity-60"></i><input type="password" id="profileConfirmPass" class="input-gold w-full rounded-xl pl-10 pr-12 py-3 text-sm" placeholder="Repeat new password"/><button onclick="togglePass(&#39;profileConfirmPass&#39;,this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-cream-muted hover:text-gold text-sm"><i class="fas fa-eye"></i></button></div>
+          </div>
+          <button onclick="changePassword()" class="btn-gold px-8 py-3 rounded-full font-semibold text-sm"><i class="fas fa-shield-check mr-2"></i>Update Password</button>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="glass rounded-2xl p-6" style="border:1px solid rgba(239,68,68,0.2)">
+        <h3 class="font-display text-lg font-bold text-red-400 mb-2"><i class="fas fa-exclamation-triangle mr-2 text-sm"></i>Sign Out</h3>
+        <p class="text-cream-muted text-sm mb-4">Sign out of your account on this device.</p>
+        <button onclick="logoutUser()" class="px-8 py-3 rounded-full font-semibold text-sm text-red-400" style="border:1px solid rgba(239,68,68,0.4)" onmouseover="this.style.background=&#39;rgba(239,68,68,0.1)&#39;" onmouseout="this.style.background=&#39;&#39;"><i class="fas fa-sign-out-alt mr-2"></i>Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auth pages removed — all auth handled exclusively via #authModal overlay -->
+
+<!-- ═══ GLOBAL FOOTER ═══ -->
+<footer id="globalFooter" style="background:rgba(10,7,4,0.98);border-top:1px solid rgba(201,168,76,0.12)" class="py-12 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full gold-gradient flex items-center justify-center"><i class="fas fa-coffee text-coffee-deep text-sm"></i></div>
+        <div><div class="font-display font-bold gold-text text-lg">Master Coffee</div><div class="text-xs text-cream-muted font-elegant italic" style="font-size:10px">Premium Experience · Est. 2018</div></div>
+      </div>
+      <div class="text-cream-muted text-sm text-center">© 2026 Master Coffee. All rights reserved. <span class="text-gold">·</span> Crafted with passion.</div>
+      <div class="flex gap-6 text-cream-muted text-sm items-center">
+        <button onclick="navigate(&#39;menu&#39;)" class="hover:text-gold transition-colors">Menu</button>
+        <button onclick="navigate(&#39;about&#39;)" class="hover:text-gold transition-colors">About</button>
+        <span id="footerAuthArea"><button onclick="openAuthModal(&#39;login&#39;)" class="hover:text-gold transition-colors">Sign In</button></span>
+        <span id="footerUserArea" class="hidden"><button onclick="navigate(&#39;orders&#39;)" class="hover:text-gold transition-colors"><i class="fas fa-receipt mr-1 text-gold text-xs"></i>My Orders</button></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ PAGE: ADMIN DASHBOARD ═══ -->
+<div id="page-dashboard" class="page pt-16 min-h-screen">
+  <div class="flex h-screen pt-16">
+    <div class="admin-sidebar w-64 fixed left-0 top-16 bottom-0 hidden md:flex flex-col py-6 px-4 overflow-y-auto">
+      <div class="flex items-center gap-3 mb-8 px-2">
+        <div class="w-8 h-8 rounded-full gold-gradient flex items-center justify-center"><i class="fas fa-coffee text-coffee-deep text-xs"></i></div>
+        <div><div class="text-cream font-semibold text-sm">Admin Panel</div><div class="text-cream-muted text-xs">Master Coffee</div></div>
+      </div>
+      <nav class="space-y-1 flex-1">
+        <button onclick="switchDashTab(&#39;overview&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-overview"><i class="fas fa-chart-pie w-4 text-center"></i>Overview</button>
+        <button onclick="switchDashTab(&#39;orders&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-orders"><i class="fas fa-receipt w-4 text-center"></i>Orders<span id="sidebarLiveBadge" class="hidden ml-2 flex items-center gap-1 text-green-400 text-xs font-bold"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span></span>LIVE</span><span id="pendingOrdersBadge" class="ml-auto badge bg-gold text-coffee-deep hidden">0</span></button>
+        <button onclick="switchDashTab(&#39;products&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-products"><i class="fas fa-coffee w-4 text-center"></i>Products</button>
+        <button onclick="switchDashTab(&#39;customers&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-customers"><i class="fas fa-users w-4 text-center"></i>Customers</button>
+        <button onclick="switchDashTab(&#39;promos&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-promos"><i class="fas fa-tags w-4 text-center"></i>Promo Codes</button>
+        <button onclick="switchDashTab(&#39;settings&#39;)" class="dash-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-cream-muted hover:text-gold hover:bg-gold hover:bg-opacity-10 transition-all text-left" id="dash-nav-settings"><i class="fas fa-cog w-4 text-center"></i>Settings</button>
+      </nav>
+      <div class="mt-auto"><button onclick="logoutUser()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-red-400 hover:bg-red-500 hover:bg-opacity-10 transition-all text-left"><i class="fas fa-sign-out-alt w-4 text-center"></i>Sign Out</button></div>
+    </div>
+
+    <div class="flex-1 md:ml-64 overflow-y-auto">
+      <div class="md:hidden glass border-b border-gold border-opacity-10 sticky top-0 z-10">
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="font-display font-bold gold-text text-lg">Dashboard</span>
+          <button onclick="openProductModal()" class="btn-gold px-3 py-1.5 rounded-full text-xs font-semibold"><i class="fas fa-plus mr-1"></i>Add Coffee</button>
+        </div>
+        <div class="flex overflow-x-auto px-4 pb-3 gap-2">
+          <button onclick="switchDashTab(&#39;overview&#39;)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted">Overview</button>
+          <button onclick="switchDashTab(&#39;orders&#39;)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted">Orders</button>
+          <button onclick="switchDashTab(&#39;products&#39;)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted">Products</button>
+          <button onclick="switchDashTab(&#39;promos&#39;)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted">Promos</button>
+          <button onclick="switchDashTab(&#39;customers&#39;)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted">Customers</button>
+        </div>
+      </div>
+
+      <!-- Overview Tab -->
+      <div id="dash-overview" class="dash-tab p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div><h2 class="font-display text-2xl font-bold text-cream mb-1">Dashboard <span class="gold-text italic">Overview</span></h2><p class="text-cream-muted text-sm">Welcome back, Admin.</p></div>
+          <div class="flex gap-2">
+            <button onclick="openProductModal()" class="btn-gold px-4 py-2 rounded-full text-xs font-semibold"><i class="fas fa-plus mr-1"></i>Add Coffee</button>
+            <button onclick="switchDashTab(&#39;orders&#39;)" class="btn-outline-gold px-4 py-2 rounded-full text-xs font-medium"><i class="fas fa-receipt mr-1"></i>Orders</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="glass rounded-2xl p-5 cursor-pointer" onclick="switchDashTab(&#39;orders&#39;)" style="border:1px solid rgba(201,168,76,0.2)">
+            <div class="flex items-center justify-between mb-3"><div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center"><i class="fas fa-receipt text-coffee-deep text-sm"></i></div><span class="text-xs text-green-400"><i class="fas fa-arrow-up mr-1"></i>12%</span></div>
+            <div id="statTotalOrders" class="font-display text-3xl font-bold text-cream mb-1">0</div><div class="text-xs text-cream-muted">Total Orders</div>
+          </div>
+          <div class="glass rounded-2xl p-5" style="border:1px solid rgba(201,168,76,0.2)">
+            <div class="flex items-center justify-between mb-3"><div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center"><i class="fas fa-dollar-sign text-coffee-deep text-sm"></i></div><span class="text-xs text-green-400"><i class="fas fa-arrow-up mr-1"></i>8%</span></div>
+            <div id="statRevenue" class="font-display text-3xl font-bold text-cream mb-1">$0</div><div class="text-xs text-cream-muted">Total Revenue</div>
+          </div>
+          <div class="glass rounded-2xl p-5 cursor-pointer" onclick="switchDashTab(&#39;customers&#39;)" style="border:1px solid rgba(201,168,76,0.2)">
+            <div class="flex items-center justify-between mb-3"><div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center"><i class="fas fa-users text-coffee-deep text-sm"></i></div><span class="text-xs text-green-400"><i class="fas fa-arrow-up mr-1"></i>5%</span></div>
+            <div id="statCustomers" class="font-display text-3xl font-bold text-cream mb-1">0</div><div class="text-xs text-cream-muted">Customers</div>
+          </div>
+          <div class="glass rounded-2xl p-5 cursor-pointer" onclick="switchDashTab(&#39;products&#39;)" style="border:1px solid rgba(201,168,76,0.2)">
+            <div class="flex items-center justify-between mb-3"><div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center"><i class="fas fa-coffee text-coffee-deep text-sm"></i></div><span id="statPending" class="hidden text-xs text-yellow-400"><i class="fas fa-clock mr-1"></i><span id="statPendingCount">0</span> pending</span></div>
+            <div id="statProducts" class="font-display text-3xl font-bold text-cream mb-1">0</div><div class="text-xs text-cream-muted">Active Products</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)">
+            <p class="text-xs text-cream-muted mb-2">Today Orders</p>
+            <p id="statTodayOrders" class="font-display text-2xl font-bold text-cream">0</p>
+          </div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)">
+            <p class="text-xs text-cream-muted mb-2">Today Revenue</p>
+            <p id="statTodayRevenue" class="font-display text-2xl font-bold text-cream">$0.00</p>
+          </div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)">
+            <p class="text-xs text-cream-muted mb-2">Avg. Order Value</p>
+            <p id="statAvgOrder" class="font-display text-2xl font-bold text-cream">$0.00</p>
+          </div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)">
+            <p class="text-xs text-cream-muted mb-2">Items Sold</p>
+            <p id="statItemsSold" class="font-display text-2xl font-bold text-cream">0</p>
+          </div>
+        </div>
+        <!-- Revenue Chart -->
+        <div class="glass rounded-2xl p-6 mb-6" style="border:1px solid rgba(201,168,76,0.15)">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-display text-lg font-bold text-cream">Revenue <span class="gold-text italic">Last 7 Days</span></h3>
+              <p class="text-cream-muted text-xs mt-0.5">Daily revenue from completed &amp; active orders</p>
+            </div>
+            <div id="chartTotalBadge" class="glass-light rounded-xl px-4 py-2 text-center">
+              <p class="text-xs text-cream-muted">7-day Total</p>
+              <p id="chartTotalValue" class="font-display font-bold gold-text text-lg">$0</p>
+            </div>
+          </div>
+          <div class="relative" style="height:220px">
+            <canvas id="revenueChart"></canvas>
+            <div id="revenueChartLoader" class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center"><div class="spinner mx-auto mb-2" style="width:28px;height:28px;border-width:2px"></div><p class="text-cream-muted text-xs">Loading chart…</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Revenue Doughnut Chart -->
+        <div class="glass rounded-2xl p-6 mb-6" style="border:1px solid rgba(201,168,76,0.15)">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-display text-lg font-bold text-cream">Revenue <span class="gold-text italic">by Category</span></h3>
+              <p class="text-cream-muted text-xs mt-0.5">Sales breakdown across all coffee types</p>
+            </div>
+            <div id="catChartTotalBadge" class="glass-light rounded-xl px-4 py-2 text-center">
+              <p class="text-xs text-cream-muted">Top Category</p>
+              <p id="catChartTopValue" class="font-display font-bold gold-text text-base">—</p>
+            </div>
+          </div>
+          <div class="relative" style="height:240px">
+            <canvas id="categoryChart"></canvas>
+            <div id="categoryChartLoader" class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center"><div class="spinner mx-auto mb-2" style="width:28px;height:28px;border-width:2px"></div><p class="text-cream-muted text-xs">Loading chart…</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pendingActionsCard" class="hidden glass rounded-2xl p-5 mb-6" style="border:1.5px solid rgba(201,168,76,0.3)">
+          <div class="flex items-center justify-between mb-4"><div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full bg-gold" style="animation:pulse-gold 2s infinite"></div><h3 class="font-display text-base font-bold text-cream">Needs Action — Pending Orders</h3></div><button onclick="switchDashTab(&#39;orders&#39;)" class="text-xs text-gold hover:text-gold-light">View All →</button></div>
+          <div id="pendingActionsList"></div>
+        </div>
+        <div class="glass rounded-2xl p-6" style="border:1px solid rgba(201,168,76,0.1)">
+          <div class="flex items-center justify-between mb-4"><h3 class="font-display text-lg font-bold text-cream">Recent Orders</h3><button onclick="switchDashTab(&#39;orders&#39;)" class="text-xs text-gold hover:text-gold-light">View All →</button></div>
+          <div id="recentOrdersList" class="space-y-1"></div>
+          <div id="recentOrdersEmpty" class="hidden text-center py-8"><i class="fas fa-receipt text-3xl text-gold opacity-20 mb-2 block"></i><p class="text-cream-muted text-sm">No orders yet</p></div>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="dash-orders" class="dash-tab hidden p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 class="font-display text-2xl font-bold text-cream flex items-center gap-3">All <span class="gold-text italic">Orders</span><span id="ordersTabLiveBadge" class="hidden items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full" style="background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);color:#4ade80"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span></span>LIVE</span></h2>
+          <select id="orderStatusFilter" onchange="setOrderFilter(this.value)" class="input-gold rounded-xl px-3 py-2 text-sm">
+            <option value="">All Status</option>
+            <option value="pending_payment">Awaiting Payment</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="setOrderFilter(&#39;&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-gold border-opacity-30 text-cream-muted hover:text-gold transition-colors">All</button>
+          <button onclick="setOrderFilter(&#39;pending&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-yellow-400 border-opacity-50 text-yellow-400 hover:bg-yellow-400 hover:bg-opacity-10 transition-colors">⚡ Pending</button>
+          <button onclick="setOrderFilter(&#39;confirmed&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-blue-400 border-opacity-40 text-blue-300 hover:bg-blue-400 hover:bg-opacity-10 transition-colors">Confirmed</button>
+          <button onclick="setOrderFilter(&#39;preparing&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-purple-400 border-opacity-40 text-purple-300 hover:bg-purple-400 hover:bg-opacity-10 transition-colors">Preparing</button>
+          <button onclick="setOrderFilter(&#39;ready&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-green-400 border-opacity-40 text-green-400 hover:bg-green-400 hover:bg-opacity-10 transition-colors">Ready</button>
+          <button onclick="setOrderFilter(&#39;delivered&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-gray-500 border-opacity-40 text-gray-400">Delivered</button>
+          <button onclick="setOrderFilter(&#39;cancelled&#39;)" class="text-xs px-3 py-1.5 rounded-full border border-red-400 border-opacity-40 text-red-400">Cancelled</button>
+        </div>
+        <div id="dashOrdersList" class="space-y-4"></div>
+        <div id="dashOrdersEmpty" class="hidden text-center py-20"><i class="fas fa-receipt text-5xl text-gold opacity-20 mb-4 block"></i><p class="text-cream-muted">No orders found</p></div>
+      </div>
+
+      <!-- Products Tab -->
+      <div id="dash-products" class="dash-tab hidden p-6">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="font-display text-2xl font-bold text-cream">Coffee <span class="gold-text italic">Products</span></h2>
+          <button onclick="openProductModal()" class="btn-gold px-5 py-2 rounded-full text-sm font-semibold"><i class="fas fa-plus mr-2"></i>Add Coffee</button>
+        </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)"><p class="text-xs text-cream-muted mb-1">All Products</p><p id="productStatTotal" class="font-display text-2xl font-bold text-cream">0</p></div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)"><p class="text-xs text-cream-muted mb-1">Live Products</p><p id="productStatActive" class="font-display text-2xl font-bold text-green-400">0</p></div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)"><p class="text-xs text-cream-muted mb-1">Hidden Products</p><p id="productStatHidden" class="font-display text-2xl font-bold text-red-400">0</p></div>
+          <div class="glass rounded-2xl p-4" style="border:1px solid rgba(201,168,76,0.15)"><p class="text-xs text-cream-muted mb-1">Categories</p><p id="productStatCategories" class="font-display text-2xl font-bold text-cream">0</p></div>
+        </div>
+        <div class="glass rounded-2xl p-4 mb-5" style="border:1px solid rgba(201,168,76,0.2)">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div><label class="text-xs text-cream-muted mb-1 block">Search</label><input id="productAdminSearch" type="text" oninput="renderDashProducts()" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm" placeholder="Search by name or category"/></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Category</label><select id="productAdminCategoryFilter" onchange="renderDashProducts()" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm"><option value="">All Categories</option></select></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Status</label><select id="productAdminStatusFilter" onchange="renderDashProducts()" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm"><option value="">All Status</option><option value="live">Live</option><option value="hidden">Hidden</option></select></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Sort</label><select id="productAdminSort" onchange="renderDashProducts()" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm"><option value="newest">Newest</option><option value="name_asc">Name A-Z</option><option value="name_desc">Name Z-A</option><option value="price_asc">Price Low-High</option><option value="price_desc">Price High-Low</option></select></div>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-5 mb-5" style="border:1px solid rgba(201,168,76,0.25)">
+          <p class="text-xs text-gold font-semibold mb-3 tracking-wider"><i class="fas fa-bolt mr-1"></i>QUICK ADD COFFEE</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <div><label class="text-xs text-cream-muted mb-1 block">Coffee Name *</label><input type="text" id="qaName" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm" placeholder="e.g. Caramel Latte"/></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Category *</label><input type="text" id="qaCategory" class="input-gold w-full rounded-xl px-3 py-2.5 text-sm" placeholder="e.g. Latte" list="qaCategoryList"/><datalist id="qaCategoryList"></datalist></div>
+            <div><label class="text-xs text-cream-muted mb-1 block">Price ($) *</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">$</span><input type="number" id="qaPrice" class="input-gold w-full rounded-xl pl-7 pr-3 py-2.5 text-sm" placeholder="0.00" min="0" step="0.5"/></div></div>
+          </div>
+          <div class="flex gap-3"><input type="text" id="qaImageUrl" class="input-gold flex-1 rounded-xl px-3 py-2.5 text-sm" placeholder="Image URL (optional)"/><button onclick="quickAddCoffee()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-semibold flex-shrink-0"><i class="fas fa-plus mr-1"></i>Add</button><button onclick="openProductModal()" class="btn-outline-gold px-4 py-2.5 rounded-xl text-sm font-medium flex-shrink-0">Full Form</button></div>
+        </div>
+        <div id="dashProductsList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="dashProductsEmpty" class="hidden text-center py-20"><i class="fas fa-coffee text-5xl text-gold opacity-20 mb-4 block"></i><p id="dashProductsEmptyText" class="text-cream-muted mb-4">No products yet.</p><div class="flex flex-wrap gap-2 justify-center"><button onclick="openProductModal()" class="btn-gold px-6 py-2.5 rounded-full text-sm font-semibold"><i class="fas fa-plus mr-2"></i>Add Coffee</button><button onclick="clearProductFilters()" class="btn-outline-gold px-6 py-2.5 rounded-full text-sm font-semibold">Reset Filters</button></div></div>
+      </div>
+
+      <!-- Promo Codes Tab -->
+      <div id="dash-promos" class="dash-tab hidden p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="font-display text-2xl font-bold text-cream">Promo <span class="gold-text italic">Codes</span></h2>
+          <button onclick="openPromoModal()" class="btn-gold px-5 py-2 rounded-full text-sm font-semibold"><i class="fas fa-plus mr-2"></i>New Code</button>
+        </div>
+        <div id="dashPromosList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="dashPromosEmpty" class="hidden text-center py-20"><i class="fas fa-tags text-5xl text-gold opacity-20 mb-4 block"></i><p class="text-cream-muted">No promo codes yet.</p></div>
+      </div>
+
+      <!-- Customers Tab -->
+      <div id="dash-customers" class="dash-tab hidden p-6">
+        <h2 class="font-display text-2xl font-bold text-cream mb-6">All <span class="gold-text italic">Customers</span></h2>
+        <div id="dashCustomersList" class="space-y-3"></div>
+        <div id="dashCustomersEmpty" class="hidden text-center py-20 text-cream-muted">No customers yet</div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="dash-settings" class="dash-tab hidden p-6">
+        <h2 class="font-display text-2xl font-bold text-cream mb-6">Shop <span class="gold-text italic">Settings</span></h2>
+        <div class="max-w-2xl space-y-6">
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-display text-lg font-bold text-cream mb-4">Delivery Settings</h3>
+            <div class="space-y-4">
+              <div><label class="text-xs text-cream-muted mb-1.5 block">Delivery Fee ($)</label><input type="number" id="settingsDeliveryFee" class="input-gold w-full rounded-xl px-4 py-3 text-sm" value="10" min="0" step="0.5"/></div>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-display text-lg font-bold text-cream mb-4">Shop Information</h3>
+            <div class="space-y-4">
+              <div><label class="text-xs text-cream-muted mb-1.5 block">Shop Name</label><input type="text" class="input-gold w-full rounded-xl px-4 py-3 text-sm" value="Master Coffee"/></div>
+              <div><label class="text-xs text-cream-muted mb-1.5 block">Address</label><input type="text" class="input-gold w-full rounded-xl px-4 py-3 text-sm" value="123 Artisan Lane, Coffee District"/></div>
+              <div><label class="text-xs text-cream-muted mb-1.5 block">Hours</label><input type="text" class="input-gold w-full rounded-xl px-4 py-3 text-sm" value="7:00 AM – 10:00 PM"/></div>
+            </div>
+          </div>
+          <button onclick="saveSettings()" class="btn-gold px-8 py-3 rounded-full font-semibold">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: COFFEE DETAIL ═══ -->
+<div id="coffeeModal" class="hidden modal-bg" onclick="closeCoffeeModal(event)">
+  <div class="glass rounded-3xl w-full max-w-xl modal-box" onclick="event.stopPropagation()">
+    <div class="relative">
+      <img id="modalImg" src="" alt="Coffee" class="w-full h-56 object-cover rounded-t-3xl"/>
+      <button onclick="closeCoffeeModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full glass flex items-center justify-center text-cream-muted hover:text-gold"><i class="fas fa-times"></i></button>
+      <div id="modalCategory" class="absolute top-4 left-4 glass rounded-full px-3 py-1 text-xs text-gold font-medium"></div>
+    </div>
+    <div class="p-6">
+      <h2 id="modalName" class="font-display text-2xl font-bold text-cream mb-2"></h2>
+      <p id="modalDesc" class="text-cream-muted text-sm mb-4 leading-relaxed"></p>
+      <div class="mb-4"><p class="text-xs text-cream-muted mb-2 font-medium tracking-wide">SELECT SIZE</p><div id="modalSizes" class="flex flex-wrap gap-2"></div></div>
+      <div class="flex items-center justify-between mb-6">
+        <div><p class="text-xs text-cream-muted">Price</p><p id="modalPrice" class="font-display text-2xl font-bold gold-text"></p></div>
+        <div class="flex items-center gap-3"><button onclick="modalQtyChange(-1)" class="qty-btn"><i class="fas fa-minus text-xs"></i></button><span id="modalQtyDisplay" class="text-cream font-bold text-lg w-8 text-center">1</span><button onclick="modalQtyChange(1)" class="qty-btn"><i class="fas fa-plus text-xs"></i></button></div>
+      </div>
+      <button onclick="addToCartFromModal()" class="w-full btn-gold py-3 rounded-xl font-semibold text-base"><i class="fas fa-shopping-bag mr-2"></i>Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: ORDER DETAIL (ADMIN) ═══ -->
+<div id="orderDetailModal" class="hidden modal-bg" onclick="closeOrderModal(event)">
+  <div class="glass rounded-3xl w-full max-w-2xl modal-box p-6" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between mb-6">
+      <div><h2 class="font-display text-2xl font-bold text-cream">Order <span class="gold-text italic">Details</span></h2><p id="orderDetailId" class="text-cream-muted text-sm font-mono"></p></div>
+      <button onclick="closeOrderModal()" class="w-10 h-10 rounded-full glass flex items-center justify-center text-cream-muted hover:text-gold"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="orderDetailContent"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: ADD/EDIT PRODUCT ═══ -->
+<div id="productModal" class="hidden modal-bg" onclick="closeProductModal(event)">
+  <div class="glass rounded-3xl w-full max-w-2xl modal-box p-6" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between mb-6">
+      <h2 id="productModalTitle" class="font-display text-2xl font-bold text-cream">Add <span class="gold-text italic">Coffee</span></h2>
+      <button onclick="closeProductModal()" class="w-10 h-10 rounded-full glass flex items-center justify-center text-cream-muted hover:text-gold"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="space-y-4">
+      <input type="hidden" id="productEditId" value=""/>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Coffee Name *</label><input type="text" id="productName" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="e.g. Caramel Latte"/></div>
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Category *</label><input type="text" id="productCategory" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="e.g. Latte" list="categoryDatalist"/><datalist id="categoryDatalist"></datalist></div>
+      </div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Description</label><textarea id="productDesc" class="input-gold w-full rounded-xl px-4 py-3 text-sm resize-none" rows="2" placeholder="Describe the coffee..."></textarea></div>
+      <div>
+        <div class="flex items-center justify-between mb-2"><label class="text-xs text-cream-muted">Sizes &amp; Prices *</label><button onclick="addSizeRow()" class="text-xs text-gold hover:text-gold-light"><i class="fas fa-plus mr-1"></i>Add Size</button></div>
+        <div id="sizesContainer" class="space-y-2"></div>
+      </div>
+      <div>
+        <label class="text-xs text-cream-muted mb-1.5 block">Product Image</label>
+        <div class="flex items-center gap-4">
+          <img id="productImgPreview" src="https://placehold.co/80x80/1A1008/C9A84C?text=Coffee" alt="Preview" class="img-preview"/>
+          <div class="flex-1">
+            <input type="text" id="productImageUrl" class="input-gold w-full rounded-xl px-4 py-2 text-sm mb-2" placeholder="Image URL" oninput="previewProductImg(this.value)"/>
+            <div class="text-xs text-cream-muted">or upload:</div>
+            <input type="file" id="productImageFile" accept="image/*" onchange="handleProductImageUpload(event)" class="text-xs text-cream-muted mt-1"/>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between glass-light rounded-xl px-4 py-3">
+        <div><div class="text-cream text-sm font-medium">Available</div><div class="text-cream-muted text-xs">Show on menu</div></div>
+        <label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="productAvailable" class="sr-only peer" checked=""/><div class="w-11 h-6 bg-coffee-medium peer-checked:bg-gold rounded-full transition-colors"></div><div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow peer-checked:translate-x-5 transition-transform"></div></label>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeProductModal()" class="flex-1 btn-outline-gold py-3 rounded-xl font-medium text-sm">Cancel</button>
+        <button onclick="saveProduct()" class="flex-1 btn-gold py-3 rounded-xl font-semibold text-sm"><i class="fas fa-save mr-2"></i>Save Coffee</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: PROMO CODE ═══ -->
+<div id="promoModal" class="hidden modal-bg" onclick="closePromoModal(event)">
+  <div class="glass rounded-3xl w-full max-w-lg modal-box p-6" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between mb-6">
+      <h2 id="promoModalTitle" class="font-display text-2xl font-bold text-cream">New <span class="gold-text italic">Promo Code</span></h2>
+      <button onclick="closePromoModal()" class="w-10 h-10 rounded-full glass flex items-center justify-center text-cream-muted hover:text-gold"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="space-y-4">
+      <input type="hidden" id="promoEditId" value=""/>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Promo Code *</label><input type="text" id="promoCode" class="input-gold w-full rounded-xl px-4 py-3 text-sm font-mono tracking-widest" placeholder="e.g. SUMMER20" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,&#39;&#39;)"/><p class="text-xs text-cream-muted mt-1">Letters and numbers only, no spaces.</p></div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Description</label><input type="text" id="promoDescription" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="e.g. 20% off your summer order"/></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Discount Type *</label><select id="promoType" onchange="togglePromoValueLabel()" class="input-gold w-full rounded-xl px-4 py-3 text-sm"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed Amount ($)</option></select></div>
+        <div><label class="text-xs text-cream-muted mb-1.5 block" id="promoValueLabel">Discount (%) *</label><div class="relative"><span id="promoValuePrefix" class="absolute left-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">%</span><input type="number" id="promoValue" class="input-gold w-full rounded-xl pl-8 pr-4 py-3 text-sm" placeholder="10" min="1" step="1"/></div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Min. Order ($)</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">$</span><input type="number" id="promoMinOrder" class="input-gold w-full rounded-xl pl-8 pr-4 py-3 text-sm" placeholder="0" min="0" step="0.5" value="0"/></div><p class="text-xs text-cream-muted mt-1">0 = no minimum</p></div>
+        <div><label class="text-xs text-cream-muted mb-1.5 block">Usage Limit</label><input type="number" id="promoUsageLimit" class="input-gold w-full rounded-xl px-4 py-3 text-sm" placeholder="0" min="0" value="0"/><p class="text-xs text-cream-muted mt-1">0 = unlimited</p></div>
+      </div>
+      <div><label class="text-xs text-cream-muted mb-1.5 block">Expiry Date (optional)</label><input type="date" id="promoExpiry" class="input-gold w-full rounded-xl px-4 py-3 text-sm"/></div>
+      <div class="flex items-center justify-between glass-light rounded-xl px-4 py-3">
+        <div><div class="text-cream text-sm font-medium">Active</div><div class="text-cream-muted text-xs">Customers can use this code</div></div>
+        <label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="promoActive" class="sr-only peer" checked=""/><div class="w-11 h-6 bg-coffee-medium peer-checked:bg-gold rounded-full transition-colors"></div><div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow peer-checked:translate-x-5 transition-transform"></div></label>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closePromoModal()" class="flex-1 btn-outline-gold py-3 rounded-xl font-medium text-sm">Cancel</button>
+        <button onclick="savePromoCode()" class="flex-1 btn-gold py-3 rounded-xl font-semibold text-sm"><i class="fas fa-save mr-2"></i>Save Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/app/00-core.js"></script>
+<script src="assets/js/app/01-ui.js"></script>
+<script src="assets/js/app/02-cart-storage.js"></script>
+<script src="assets/js/app/03-auth.js"></script>
+<script src="assets/js/app/04-navigation.js"></script>
+<script src="assets/js/app/05-profile.js"></script>
+<script src="assets/js/app/06-catalog.js"></script>
+<script src="assets/js/app/07-coffee-modal.js"></script>
+<script src="assets/js/app/08-cart-page.js"></script>
+<script src="assets/js/app/09-checkout.js"></script>
+<script src="assets/js/app/10-orders.js"></script>
+<script src="assets/js/app/11-tracking.js"></script>
+<script src="assets/js/app/12-dashboard.js"></script>
+<script src="assets/js/app/13-admin-products.js"></script>
+<script src="assets/js/app/14-admin-promos.js"></script>
+<script src="assets/js/app/15-customers.js"></script>
+<script src="assets/js/app/16-utils.js"></script>
+<script src="assets/js/app/17-init.js"></script>
+<script src="assets/js/load-finished.js"></script>
+</body></html>

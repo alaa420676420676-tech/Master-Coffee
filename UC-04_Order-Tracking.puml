@@ -1,0 +1,16 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+
+actor "Registered Customer" as Reg
+
+rectangle "Master Coffee - Order Tracking" {
+  usecase "View My Orders" as U1
+  usecase "Track Order" as U2
+}
+
+Reg --> U1
+Reg --> U2
+@enduml

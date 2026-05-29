@@ -1,0 +1,25 @@
+@startuml
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+
+actor "Guest Customer" as Guest
+actor "Registered Customer" as Reg
+
+Reg --|> Guest
+
+rectangle "Master Coffee - Catalog & Cart" {
+  usecase "Browse Menu" as U1
+  usecase "Search/Filter Products" as U2
+  usecase "View Product Details" as U3
+  usecase "Add Item to Cart" as U4
+  usecase "Manage Cart" as U5
+}
+
+Guest --> U1
+Guest --> U2
+Guest --> U3
+Guest --> U4
+Guest --> U5
+@enduml
